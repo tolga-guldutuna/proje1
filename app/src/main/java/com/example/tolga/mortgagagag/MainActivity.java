@@ -5,6 +5,7 @@ package com.example.tolga.mortgagagag;
         import android.widget.EditText;
         import android.widget.SeekBar;
         import android.widget.TextView;
+        import android.widget.Toast;
         import java.text.DecimalFormat;
 
 public class MainActivity extends Activity {
@@ -38,6 +39,7 @@ public class MainActivity extends Activity {
         seekbar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
 
             public void onStopTrackingTouch(SeekBar seekBar) {
+                showResult();
             }
 
             public void onStartTrackingTouch(SeekBar seekBar) {
@@ -54,28 +56,23 @@ public class MainActivity extends Activity {
     }
 
 
-    private void showResult(){
-        double homevalue = Integer.parseInt(HomeValue.getText().toString());
-        double purchasprice = Integer.parseInt(Purchasprice.getText().toString());
-        double interestrate = Integer.parseInt(InterestRate.getText().toString());
-        double loanperiods = Integer.parseInt(years.getText().toString());
-        double a = interestrate/1200;
-        double a1 = Math.pow(a+1,loanperiods);
-
-        double monthly = (double) (a+(a/(a1-1)) * (homevalue-purchasprice));
-        double total=monthly*loanperiods;
-
-        double capital= homevalue;
-        double between= total-homevalue;
-
-        MonthlyPayment.setText(new DecimalFormat("##.##").format(monthly));
-        TotalAmountofDebt.setText(new DecimalFormat("##.##").format(total));
-        Capital.setText(new DecimalFormat("##.##").format(capital));
-        DistinctionBetween.setText(new DecimalFormat("##.##").format(between));
-
-
-
+    private void showResult() {
+        Mortgage loan;
+        try {
+            loan = new Mortgage(
+                    Integer.parseInt(HomeValue.getText().toString()),
+                    Integer.parseInt(Purchasprice.getText().toString()),
+                    Integer.parseInt(InterestRate.getText().toString()),
+                    seekbar.getProgress());
+        } catch (IllegalArgumentException e) {
+            // Covers empty or non-numeric fields too: NumberFormatException is a subclass.
+            Toast.makeText(this, "Please enter valid loan values", Toast.LENGTH_LONG).show();
+            return;
+        }
+        DecimalFormat money = new DecimalFormat("0.00");
+        MonthlyPayment.setText(money.format(loan.monthlyPayment));
+        TotalAmountofDebt.setText(money.format(loan.totalPayment));
+        Capital.setText(money.format(loan.principal));
+        DistinctionBetween.setText(money.format(loan.totalInterest));
     }
-
-
 }
